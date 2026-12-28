@@ -36,6 +36,14 @@ def _import_optional_dependencies(func):
     return wrapper_decorator
 
 
+def _export_format(path):
+    extension = os.path.splitext(path)[1][1:]
+    # FFmpeg expects a muxer name rather than a Matroska filename extension.
+    if extension.lower() in ("mka", "mkv"):
+        return "matroska"
+    return extension
+
+
 def find_files(path, extensions=["*"]):
     """
     Yields all files with given extension in path and all subdirectories
@@ -272,7 +280,7 @@ def read(
     data = np.frombuffer(audiofile._data, np.int16)
     if wrdestination:
         with open(wrdestination, "wb") as file_place:
-            audiofile.export(file_place, format=os.path.splitext(wrdestination)[1][1:])
+            audiofile.export(file_place, format=_export_format(wrdestination))
     return data, audiofile.frame_rate
 
 
@@ -339,12 +347,12 @@ def noise_remove(
         print(f"Writing {destination_name}")
         with open(destination_name, "wb") as file_place:
             audiofile.export(
-                file_place, format=os.path.splitext(destination_name)[1][1:]
+                file_place, format=_export_format(destination_name)
             )
     else:
         print(f"Writing {destination}")
         with open(destination, "wb") as file_place:
-            audiofile.export(file_place, format=os.path.splitext(destination)[1][1:])
+            audiofile.export(file_place, format=_export_format(destination))
 
 
 def noise_remove_directory(
@@ -435,13 +443,13 @@ def _remove_noise(
             print(f'Noise reduced for "{file_path}" writing to "{destination_name}"')
             with open(destination_name, "wb") as file_place:
                 audiofile.export(
-                    file_place, format=os.path.splitext(destination_name)[1][1:]
+                    file_place, format=_export_format(destination_name)
                 )
         else:
             print(f'Noise reduced for "{file_path}" writing to "{destination_name}"')
             with open(destination_name, "wb") as file_place:
                 audiofile.export(
-                    file_place, format=os.path.splitext(destination_name)[1][1:]
+                    file_place, format=_export_format(destination_name)
                 )
 
     except CouldntDecodeError:
@@ -576,13 +584,13 @@ def _uniform_level(
             print(f'Uniform leveled "{file_path}" writing to "{destination_name}"')
             with open(destination_name, "wb") as file_place:
                 audiofile.export(
-                    file_place, format=os.path.splitext(destination_name)[1][1:]
+                    file_place, format=_export_format(destination_name)
                 )
         else:
             print(f'Uniform leveled "{file_path}" writing to "{destination_name}"')
             with open(destination_name, "wb") as file_place:
                 audiofile.export(
-                    file_place, format=os.path.splitext(destination_name)[1][1:]
+                    file_place, format=_export_format(destination_name)
                 )
     except CouldntDecodeError:
         print(f"    Coudn't Decode {file_path}")
@@ -794,7 +802,7 @@ def _shift_write_separate(
         total_name = os.path.join(destination_path, "total") + write_extension
         print(f"Writing {total_name}")
         with open(total_name, "wb") as file_place:
-            total_files.export(file_place, format=os.path.splitext(total_name)[1][1:])
+            total_files.export(file_place, format=_export_format(total_name))
 
     else:
 
@@ -803,7 +811,7 @@ def _shift_write_separate(
         print(f"Writing {total_name}")
 
         with open(total_name, "wb") as file_place:
-            total_files.export(file_place, format=os.path.splitext(total_name)[1][1:])
+            total_files.export(file_place, format=_export_format(total_name))
 
 
 def _shift_prepend_space_audsegs(
@@ -859,7 +867,7 @@ def _write_single_shift(
 
         with open(destination_name, "wb") as file_place:
             audiofile.export(
-                file_place, format=os.path.splitext(destination_name)[1][1:]
+                file_place, format=_export_format(destination_name)
             )
 
     else:
@@ -867,7 +875,7 @@ def _write_single_shift(
 
         with open(destination_name, "wb") as file_place:
             audiofile.export(
-                file_place, format=os.path.splitext(destination_name)[1][1:]
+                file_place, format=_export_format(destination_name)
             )
 
 
@@ -916,12 +924,12 @@ def _shift_write_multichannel(
         total_name = os.path.join(destination_path, "multi_channel_total") + write_extension  # type: ignore
         print(f"Writing {total_name}")
         with open(total_name, "wb") as file_place:
-            total_files.export(file_place, format=os.path.splitext(total_name)[1][1:])
+            total_files.export(file_place, format=_export_format(total_name))
     else:
         total_name = os.path.join(destination_path, "multi_channel_total.wav")  # type: ignore
         print(f"Writing {total_name}")
         with open(total_name, "wb") as file_place:
-            total_files.export(file_place, format=os.path.splitext(total_name)[1][1:])
+            total_files.export(file_place, format=_export_format(total_name))
 
 
 def shift_write_file(
@@ -938,7 +946,7 @@ def shift_write_file(
     silence = AudioSegment.silent(offset_seconds * 1000, frame_rate=sample_rate)
     audiofile = silence + audiofile
     with open(destination_path, "wb") as file_place:
-        audiofile.export(file_place, format=os.path.splitext(destination_path)[1][1:])
+        audiofile.export(file_place, format=_export_format(destination_path))
 
 
 def get_shifted_file(
